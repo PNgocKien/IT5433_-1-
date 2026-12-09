@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedBook — Tổng hợp Vấn đề, Chức năng & Bộ tài liệu (.md)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 44px 64px 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(28px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      width: fit-content;
+    }
+
+    h1 {
+      font-size: 44px;
+      line-height: 1.15;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f8fafc 0%, #38bdf8 55%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #f1f5f9;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    p.lead {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 860px;
+    }
+
+    .flow-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .flow-step span {
+      display: block;
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .arrow {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .card.danger {
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .card.success {
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .card.warning {
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    li {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 12.5px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      color: #e2e8f0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-pass {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warning);
+    }
+
+    .badge-info {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    .arch-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-family: 'Cascadia Code', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      white-space: pre;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 64px;
+      right: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    button:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .progress {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mermaid-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 400px;
+    }
+
+    .mermaid {
+      width: 100%;
+      text-align: center;
+    }
+
+    .mermaid svg {
+      width: 100% !important;
+      max-width: 1100px;
+      height: auto !important;
+      min-height: 360px;
+    }
+
+    .clickable-md {
+      cursor: pointer;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .clickable-md:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-section h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .modal-pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="deck">
+    <!-- SLIDE 1: TỔNG QUAN -->
+    <section class="slide active">
+      <span class="tag">MedBook • Dynamic Appointment Rescheduling & Waiting List</span>
+      <h1>Từ Vấn Đề Hệ Thống đến Mã Nguồn & Kiểm Thử</h1>
+      <p class="lead">
+        Tổng hợp toàn bộ quá trình phân tích, thiết kế và triển khai tính năng <strong>Danh sách chờ (Waiting
+          List)</strong>
+        theo đúng trình tự tài liệu dự án: từ bài toán thực tế đến các file đặc tả nghiệp vụ, kiến trúc và mã nguồn.
+      </p>
+      <div class="flow-bar">
+        <div class="flow-step"><span>Bước 1</span>Vấn đề hệ thống</div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><span>Bước 2</span>Chức năng hệ thống</div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><span>Bước 3</span>File nghiệp vụ (.md)</div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><span>Bước 4</span>File kiến trúc (.md)</div>
+        <div class="arrow">→</div>
+        <div class="flow-step"><span>Bước 5</span>File code & QA (.md)</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: VẤN ĐỀ HỆ THỐNG -->
+    <section class="slide">
+      <span class="tag">1. Vấn đề hệ thống (Business Problem)</span>
+      <h2>Nút thắt khi xuất hiện slot khám trống đột ngột</h2>
+      <div class="grid-2">
+        <div class="card danger">
+          <h3>Quy trình thủ công hiện tại</h3>
+          <ul>
+            <li>Bệnh nhân hủy lịch hoặc bác sĩ đổi lịch → <code>slot</code> chuyển về <code>available</code>.</li>
+            <li>Nhân viên y tế phải <strong>tự rà soát</strong> danh sách ghi chép thủ công.</li>
+            <li>Gọi điện / nhắn tin từng người để hỏi nhu cầu khám.</li>
+            <li>Chờ phản hồi và cập nhật lại lịch hẹn thủ công trên hệ thống.</li>
+          </ul>
+        </div>
+        <div class="card warning">
+          <h3>Pain Points của các bên liên quan</h3>
+          <ul>
+            <li><strong>Bệnh nhân:</strong> Chờ đợi lâu, bỏ lỡ cơ hội khám sớm dù có slot trống.</li>
+            <li><strong>Nhân viên y tế:</strong> Quá tải giờ cao điểm, dễ gọi trùng hoặc nhầm lẫn lịch.</li>
+            <li><strong>Bác sĩ & Bệnh viện:</strong> Khung giờ khám bị bỏ trống, lãng phí công suất phục vụ.</li>
+            <li><strong>Ràng buộc cốt lõi:</strong> Giữ nguyên 16 API & 14 test cũ, không trùng lịch.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CHỨC NĂNG HỆ THỐNG LÀM -->
+    <section class="slide">
+      <span class="tag">2. Chức năng hệ thống làm (System Solution)</span>
+      <h2>Tự động hóa điều phối & Danh sách chờ thông minh</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Đăng ký & Xếp hàng</h3>
+          <ul>
+            <li>Bệnh nhân đăng ký vào <code>waiting_list</code> theo bác sĩ / chuyên khoa.</li>
+            <li>Hỗ trợ mức độ ưu tiên y tế (High &gt; Medium &gt; Normal &gt; FIFO).</li>
+            <li>Theo dõi trạng thái chờ trực tiếp trên giao diện.</li>
+          </ul>
+        </div>
+        <div class="card success">
+          <h3>2. Tự động Matching & Khóa tạm</h3>
+          <ul>
+            <li>Khi hủy lịch → kích hoạt tìm ứng viên phù hợp nhất.</li>
+            <li>Khóa tạm slot sang <code>reserved</code> trong Transaction (<code>SELECT FOR UPDATE</code>).</li>
+            <li>Gửi đề xuất (<code>slot_offers</code>) với thời hạn phản hồi <strong>15 phút</strong>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3. Phản hồi & Chuyển tiếp</h3>
+          <ul>
+            <li><strong>Accept:</strong> Slot → <code>booked</code>, tạo lịch hẹn mới cho bệnh nhân.</li>
+            <li><strong>Reject / Timeout:</strong> Worker quét mỗi <code>30s</code>, tự động chuyển người kế tiếp.</li>
+            <li><strong>Staff Override:</strong> Nhân viên có thể điều phối thủ công khi cần.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CÁC FILE NGHIỆP VỤ .MD -->
+    <section class="slide">
+      <span class="tag">3. Các file nghiệp vụ (.md) — bai-nop/day2/</span>
+      <h2>Bộ tài liệu Phân tích Nghiệp vụ (BA Package)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tệp tài liệu (.md)</th>
+            <th>Nội dung chính</th>
+            <th>Giá trị đầu ra</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="clickable-md" onclick="openMdModal('BusinessProblem')" title="Bấm để xem Prompt &amp; nội dung">BusinessProblem.md ↗</code></td>
+            <td>Business Problem Canvas, hiện trạng 6 bảng DB, Pain Points, <strong>Mục tiêu &amp; Giá trị mong đợi
+                (Business Goals &amp; Expected Values)</strong>, In/Out Scope</td>
+            <td>Chốt bài toán & mục tiêu nghiệp vụ</td>
+          </tr>
+          <tr>
+            <td><code class="clickable-md" onclick="openMdModal('RequirementClarification')">RequirementClarification.md ↗</code><br><code class="clickable-md" onclick="openMdModal('RequirementClarification')">01-clarification-questions.md ↗</code></td>
+            <td>Làm rõ 4 khoảng trống: timeout 15p, 3 mức ưu tiên, xử lý reject/timeout, kênh thông báo</td>
+            <td>Loại bỏ mơ hồ trước khi viết spec</td>
+          </tr>
+          <tr>
+            <td><code class="clickable-md" onclick="openMdModal('BusinessRules')">BusinessRules.md ↗</code></td>
+            <td>12 luật hiện tại (BR-01..12) + 8 luật mới cho Waiting List (BR-WL-01..08)</td>
+            <td>Ràng buộc logic bất biến</td>
+          </tr>
+          <tr>
+            <td><code class="clickable-md" onclick="openMdModal('UserStories')">UserStories.md ↗</code> &amp; <code class="clickable-md" onclick="openMdModal('UserStories')">AcceptanceCriteria.md ↗</code></td>
+            <td>11 User Stories (US-01..US-11) kèm tiêu chí Given-When-Then</td>
+            <td>Cơ sở cho Dev &amp; QA test</td>
+          </tr>
+          <tr>
+            <td><code class="clickable-md" onclick="openMdModal('PrioritizedBacklog')">PrioritizedBacklog.md ↗</code> &amp; <code class="clickable-md" onclick="openMdModal('PrioritizedBacklog')">RequirementReview.md ↗</code></td>
+            <td>Phân loại ưu tiên MoSCoW &amp; rà soát chất lượng yêu cầu</td>
+            <td>Chốt phạm vi triển khai MVP</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 5: CÁC FILE KIẾN TRÚC .MD -->
+    <section class="slide">
+      <span class="tag">4. Các file kiến trúc (.md) — bai-nop/day2/</span>
+      <h2>Thiết kế Kiến trúc &amp; Quyết định Kỹ thuật</h2>
+      <div class="grid-2">
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Tệp kiến trúc (.md)</th>
+                <th>Trọng tâm</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code class="clickable-md" onclick="openMdModal('ImpactAnalysis')">01-ImpactAnalysis.md ↗</code></td>
+                <td>Đánh giá tác động lên DB, API, UI &amp; Concurrency</td>
+              </tr>
+              <tr>
+                <td><code class="clickable-md" onclick="openMdModal('ArchitectureAlternatives')">02-ArchitectureAlternatives.md ↗</code></td>
+                <td>So sánh các phương án xử lý bất đồng bộ &amp; timeout</td>
+              </tr>
+              <tr>
+                <td><code class="clickable-md" onclick="openMdModal('ArchitectureDecision')">03-ArchitectureDecision.md ↗</code></td>
+                <td>ADR chọn <strong>Phương án B</strong>: Modular Service + In-Process Worker (30s)</td>
+              </tr>
+              <tr>
+                <td><code class="clickable-md" onclick="openMdModal('ArchitectureBlueprint')">04-ArchitectureBlueprint.md ↗</code></td>
+                <td>Structural View &amp; Interaction View (Critical Flow)</td>
+              </tr>
+              <tr>
+                <td><code class="clickable-md" onclick="openMdModal('ArchitectureReview')">05-ArchitectureReview.md ↗</code></td>
+                <td>Kiểm tra tuân thủ 8 nguyên tắc (không ORM, SQL thuần, Row-lock)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="arch-box">ROUTES LAYER
+          • appointments.routes.js (Extend)
+          • waitingList.routes.js (New)
+          • proposals.routes.js (New)
+          │
+          ▼
+          SERVICES LAYER (Transaction &amp; Rules)
+          • appointmentService.js (Hook cancel)
+          • waitingListService.js (Matching, Accept/Reject)
+          • timeoutWorker.js (setInterval 30s)
+          │
+          ▼
+          REPOSITORIES LAYER (SQL thuần $1, $2)
+          • slotRepository.js (SELECT FOR UPDATE)
+          • waitingListRepository.js / slotOfferRepository.js
+          │
+          ▼
+          POSTGRESQL 16 (slots, waiting_list, slot_offers)</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CÁC FILE CODE & QA .MD -->
+    <section class="slide">
+      <span class="tag">5. Các file Code &amp; QA (.md) — bai-nop/day3/</span>
+      <h2>Triển khai, Kiểm thử &amp; Nghiệm thu (19/19 Pass)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Activity 1 — Dev (<code>activity1-dev/</code>)</h3>
+          <ul>
+            <li><code>task-plan.md</code> &amp; <code>dev-context.md</code>: Phân rã task &amp; ngữ cảnh code.</li>
+            <li><code>coding-log.md</code>: Nhật ký triển khai DB, API, Worker &amp; UI.</li>
+            <li><code>unit-test-report.md</code> &amp; <code>review-report.md</code>: Kết quả test &amp; AI review.</li>
+            <li><code>api-specification.md</code> &amp; <code>dev-handoff.md</code>: Tài liệu API mới &amp; bàn giao QA.
+            </li>
+            <li><code>quality-gate.md</code>: <span class="badge badge-warn">CONDITIONAL PASS</span> (14/14 test cũ
+              pass).</li>
+          </ul>
+        </div>
+        <div class="card success">
+          <h3>Activity 2 — QA (<code>activity2-qa/</code>)</h3>
+          <ul>
+            <li><code>qa-context.md</code> &amp; <code>qa-test-plan.md</code>: Kế hoạch kiểm thử tích hợp.</li>
+            <li><code>defect-report.md</code>: Theo dõi &amp; đóng hoàn toàn <code>DEF-01</code>, <code>DEF-02</code>.
+            </li>
+            <li><code>qa-signoff.md</code>: <span class="badge badge-pass">APPROVED FOR RELEASE</span></li>
+            <li><strong>Kết quả cuối cùng:</strong> 14/14 Regression + 5/5 Waiting List (<code>WL-01..05</code>) =
+              <strong>19/19 Pass</strong>, chạy thực tế trên Docker (<code>localhost:4300</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: CHI TIẾT THAY ĐỔI (API, KIẾN TRÚC, DB) -->
+    <section class="slide">
+      <span class="tag">6. Chi tiết thay đổi — API mới, Kiến trúc mới &amp; DB Kiến trúc</span>
+      <h2>Tổng hợp thay đổi kỹ thuật sau khi triển khai</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Danh sách API mới</h3>
+          <ul>
+            <li><code>POST /api/waiting-list</code> — Đăng ký vào danh sách chờ.</li>
+            <li><code>GET /api/waiting-list/my</code> — Xem trạng thái chờ của tôi.</li>
+            <li><code>DELETE /api/waiting-list/:id</code> — Rời khỏi hàng chờ.</li>
+            <li><code>GET /api/proposals/my</code> — Xem đề xuất slot đang chờ phản hồi.</li>
+            <li><code>POST /api/proposals/:id/accept</code> — Đồng ý nhận slot (15p).</li>
+            <li><code>POST /api/proposals/:id/reject</code> — Từ chối để chuyển người kế tiếp.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Kiến trúc mới (Phương án B)</h3>
+          <ul>
+            <li><strong>Phân lớp chuẩn:</strong> <code>Route → Service → Repository → PostgreSQL</code>.</li>
+            <li><strong>Event Hook:</strong> <code>appointmentService</code> kích hoạt <code>waitingListService</code>
+              ngay sau khi hủy lịch.</li>
+            <li><strong>Matching &amp; Lock:</strong> Xếp hạng <em>High &gt; Med &gt; Normal &gt; FIFO</em>; khóa slot
+              bằng <code>SELECT FOR UPDATE</code>.</li>
+            <li><strong>Timeout Worker:</strong> <code>timeoutWorker.js</code> chạy ngầm mỗi <code>30s</code> dùng
+              <code>SKIP LOCKED</code> để xử lý quá hạn 15 phút.</li>
+          </ul>
+        </div>
+        <div class="card success">
+          <h3>DB Kiến trúc (6 → 9 bảng)</h3>
+          <ul>
+            <li><code>slots</code> (Extend): Thêm trạng thái <code>'reserved'</code> khi khóa tạm 15 phút.</li>
+            <li><code>waiting_list</code> (New): Lưu thông tin chờ, chuyên khoa/bác sĩ, mức ưu tiên, trạng thái.</li>
+            <li><code>slot_offers</code> (New): Lưu đề xuất slot, <code>expires_at</code>, trạng thái
+              (<code>pending</code>, <code>accepted</code>, <code>rejected</code>, <code>expired</code>).</li>
+            <li><code>waiting_list_audit_logs</code> (New): Ghi vết lịch sử điều phối &amp; chuyển tiếp.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: SƠ ĐỒ LUỒNG MERMAID -->
+    <section class="slide">
+      <span class="tag">7. Sơ đồ luồng xử lý (Mermaid Flowchart)</span>
+      <h2>Luồng tự động khớp nối &amp; khóa tạm Slot (15 phút)</h2>
+      <div class="mermaid-wrap">
+        <div class="mermaid">
+          flowchart LR
+          A["Hủy lịch khám\n(Slot -> available)"] --> B["waitingListService\nMatching (High > FIFO)"]
+          B --> C["Transaction: SELECT FOR UPDATE\nSlot -> reserved + Offer (15p)"]
+          C --> D{"Patient phản hồi\ntrong 15 phút?"}
+          D -- "Accept" --> E["Slot -> booked\nTạo Appointment mới"]
+          D -- "Reject / Timeout (Worker 30s)" --> F["Offer -> expired / rejected\nChuyển người kế tiếp"]
+          F --> B
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: SƠ ĐỒ DB KIẾN TRÚC -->
+    <section class="slide">
+      <span class="tag">8. Sơ đồ DB Kiến trúc (Mermaid Flowchart)</span>
+      <h2>Mở rộng Cơ sở dữ liệu (6 bảng cũ → 9 bảng)</h2>
+      <div class="mermaid-wrap">
+        <div class="mermaid">
+          flowchart TB
+          subgraph CORE ["Bảng nền hiện có (Core Tables)"]
+          direction LR
+          P["patients"] --> A["appointments"]
+          D["doctors"] --> S["slots\n(+ status: reserved)"]
+          S --> A
+          end
+
+          subgraph NEW ["Bảng mới mở rộng (Waiting List)"]
+          direction LR
+          WL["waiting_list\n(priority, status)"] --> SO["slot_offers\n(expires_at 15p)"]
+          SO --> LOG["waiting_list_audit_logs\n(lịch sử điều phối)"]
+          end
+
+          P --> WL
+          D --> WL
+          S --> SO
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: SƠ ĐỒ LÀM VIỆC -->
+    <section class="slide">
+      <span class="tag">9. Sơ đồ làm việc (Human – AI Workflow)</span>
+      <h2>Quy trình phối hợp các bộ phận qua từng Phase</h2>
+      <div class="mermaid-wrap">
+        <div class="mermaid">
+          flowchart LR
+          P1["Day 2 - Activity 1\nBA & PO\n(8 file nghiệp vụ .md)"] --> P2["Day 2 - Activity 2\nSoftware Architect\n(5
+          file kiến trúc .md)"]
+          P2 --> P3["Day 3 - Activity 1\nDev Team + AI\n(Code + 8 file dev .md)"]
+          P3 --> P4["Day 3 - Activity 2\nQA Team\n(4 file QA .md)"]
+          P4 --> P5["Release\n19/19 Pass\nDocker :4300"]
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="bpModal" onclick="if(event.target===this) closeBpModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>BusinessProblem.md — Prompt chuẩn &amp; Nội dung hoàn chỉnh</h3>
+        <button class="modal-close" onclick="closeBpModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <h4>1. Prompt chuẩn tạo BusinessProblem.md (Theo hướng dẫn trên lớp)</h4>
+          <div class="modal-pre">Bạn là một Senior Business Analyst (BA) đang phân tích nghiệp vụ cho hệ thống MedBook.
+
+Dựa trên bối cảnh hiện trạng của hệ thống MedBook và yêu cầu thay đổi mới:
+- Hệ thống hiện tại: Quản lý bệnh nhân, bác sĩ, đặt lịch khám, hủy lịch và quản lý lịch làm việc của bác sĩ.
+- Vấn đề nghiệp vụ: Khi lịch khám bị hủy hoặc thay đổi, các slot trống xuất hiện nhưng nhân viên phải rà soát và điều phối danh sách chờ thủ công, gây lãng phí khung giờ khám, bệnh nhân chờ lâu và dễ xảy ra sai sót.
+- Mục tiêu thay đổi: Phát triển chức năng "Dynamic Appointment Rescheduling &amp; Waiting List Management" nhằm tự động phát hiện slot trống, tìm kiếm bệnh nhân phù hợp trong danh sách chờ và gửi đề xuất lịch khám.
+
+Hãy xây dựng tài liệu Business Problem Canvas và lưu dưới định dạng Markdown (BusinessProblem.md) gồm đầy đủ các mục:
+1. Vấn đề nghiệp vụ (Business Problem)
+2. Mục tiêu kinh doanh &amp; Giá trị mong đợi (Business Goals &amp; Expected Values)
+3. Các bên liên quan (Stakeholders: Patient, Medical Staff, Admin, Doctor)
+4. Phạm vi (In-Scope &amp; Out-of-Scope)
+5. Ràng buộc (Constraints)
+6. Tiêu chí thành công (Success Criteria)
+
+Guardrails:
+- Bám sát bối cảnh thực tế của MedBook, không tự bịa đặt quy trình ngoài phạm vi.
+- Không được phép sinh thêm các quy tắc nghiệp vụ ngoài những quy tắc nghiệp vụ đã liệt kê hoặc chưa có xác nhận từ stakeholder.</div>
+        </div>
+        <div class="modal-section">
+          <h4>2. Nội dung file BusinessProblem.md hoàn chỉnh (Tóm tắt cấu trúc thực tế)</h4>
+          <div class="modal-pre"># Business Problem Canvas — Dynamic Appointment Rescheduling &amp; Waiting List Management
+
+## 1. Business Context từ hiện trạng hệ thống MedBook
+- 6 bảng PostgreSQL: patients, users, specializations, doctors, slots, appointments.
+- Ràng buộc cốt lõi: partial unique index `one_active_appointment_per_slot`.
+
+## 2. Quy trình hiện tại &amp; Pain Points
+- Khi có slot trống đột ngột, nhân viên phải rà soát, gọi điện/nhắn tin thủ công từng bệnh nhân.
+- Hệ quả: Bệnh nhân chờ lâu; Nhân viên quá tải, dễ nhầm lẫn; Bác sĩ/Bệnh viện lãng phí slot trống.
+
+## 3. Business Problem Canvas
+- Business Goal: Tự động xác định bệnh nhân phù hợp, đề xuất khung giờ, giảm thời gian điều phối, tăng tỷ lệ sử dụng lịch khám.
+- Expected Value: Rút ngắn thời gian xử lý từ hàng giờ xuống vài phút; tối đa hóa công suất bác sĩ.
+- In Scope: Quản lý danh sách chờ, tự động matching (ưu tiên y tế + FIFO), gửi đề xuất phản hồi trong X phút, xử lý xung đột &amp; thông báo.
+- Out of Scope: ML dự đoán hủy lịch, thanh toán/hoàn cọc online, tổng đài SMS/Call bên thứ 3.
+- Constraints: Giữ nguyên 16 API &amp; 14 integration tests cũ; chỉ dùng express &amp; pg; Route → Service → Repository; SQL thuần $1, $2; Transaction + SELECT FOR UPDATE.
+- Success Criteria: 100% không trùng lịch; 14 test cũ pass 100%; giảm tỷ lệ slot trống lãng phí.
+
+## 4. Các giả định &amp; thông tin còn thiếu [Cần xác nhận]
+1. Thời gian chờ phản hồi (X phút)
+2. Cơ chế gán mức độ ưu tiên y tế
+3. Quy tắc xử lý khi từ chối hoặc Timeout
+4. Kênh thông báo trong phiên bản demo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="progress" id="progress">Slide 1 / 6</div>
+    <div class="nav-btns">
+      <button id="prevBtn">← Trước</button>
+      <button id="nextBtn">Tiếp →</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    function showSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      progress.textContent = `Slide ${current + 1} / ${slides.length}`;
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => showSlide(current - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => showSlide(current + 1));
+
+    const MD_DOCS = {
+      BusinessProblem: {
+        title: "BusinessProblem.md — Prompt chuẩn & Nội dung hoàn chỉnh",
+        prompt: `Bạn là một Senior Business Analyst (BA) đang phân tích nghiệp vụ cho hệ thống MedBook.
+
+Dựa trên bối cảnh hiện trạng của hệ thống MedBook và yêu cầu thay đổi mới:
+- Hệ thống hiện tại: Quản lý bệnh nhân, bác sĩ, đặt lịch khám, hủy lịch và quản lý lịch làm việc của bác sĩ.
+- Vấn đề nghiệp vụ: Khi lịch khám bị hủy hoặc thay đổi, các slot trống xuất hiện nhưng nhân viên phải rà soát và điều phối danh sách chờ thủ công, gây lãng phí khung giờ khám, bệnh nhân chờ lâu và dễ xảy ra sai sót.
+- Mục tiêu thay đổi: Phát triển chức năng "Dynamic Appointment Rescheduling & Waiting List Management" nhằm tự động phát hiện slot trống, tìm kiếm bệnh nhân phù hợp trong danh sách chờ và gửi đề xuất lịch khám.
+
+Hãy xây dựng tài liệu Business Problem Canvas (BusinessProblem.md) gồm:
+1. Vấn đề nghiệp vụ (Business Problem)
+2. Mục tiêu kinh doanh & Giá trị mong đợi (Business Goals & Expected Values)
+3. Các bên liên quan (Stakeholders)
+4. Phạm vi (In-Scope & Out-of-Scope)
+5. Ràng buộc (Constraints)
+6. Tiêu chí thành công (Success Criteria)
+
+Guardrails: Không tự ý sinh thêm các quy tắc nghiệp vụ ngoài những quy tắc đã liệt kê.`,
+        content: `# Business Problem Canvas — Dynamic Appointment Rescheduling & Waiting List Management
+- Business Goal: Tự động xác định bệnh nhân phù hợp, đề xuất khung giờ, giảm thời gian điều phối.
+- Expected Value: Rút ngắn thời gian xử lý từ hàng giờ xuống vài phút; tối đa hóa công suất bác sĩ.
+- In Scope: Quản lý danh sách chờ, tự động matching (ưu tiên y tế + FIFO), gửi đề xuất phản hồi trong X phút.
+- Out of Scope: ML dự đoán hủy lịch, thanh toán online, tổng đài SMS/Call bên thứ 3.
+- Constraints: Giữ nguyên 16 API & 14 test cũ; chỉ dùng express & pg; Route → Service → Repository; SQL thuần $1, $2.`
+      },
+      RequirementClarification: {
+        title: "RequirementClarification.md & 01-clarification-questions.md",
+        prompt: `Phân tích khoảng trống thông tin từ BusinessProblem.md, đặt câu hỏi làm rõ cho PO/Stakeholder (thời gian phản hồi X phút, mức ưu tiên y tế, xử lý khi từ chối/timeout, kênh thông báo) và chốt lại thành bảng quyết định.`,
+        content: `- Thời hạn phản hồi đề xuất: 15 phút (sau 15p tự động chuyển người tiếp theo).
+- Mức độ ưu tiên y tế: 3 mức (High > Medium > Normal), cùng mức xét theo FIFO.
+- Kênh thông báo: Thông báo trực tiếp trên giao diện Web App (demo).`
+      },
+      BusinessRules: {
+        title: "BusinessRules.md — Luật nghiệp vụ bất biến",
+        prompt: `Từ hiện trạng hệ thống MedBook và các nội dung đã làm rõ, trích xuất 12 luật hiện tại (BR-01..12) và định nghĩa 8 luật mới cho Waiting List (BR-WL-01..08), đảm bảo không mâu thuẫn.`,
+        content: `- BR-01..12: Mỗi slot tối đa 1 lịch active (one_active_appointment_per_slot), chỉ Staff được xác nhận lịch.
+- BR-WL-01..08: Khóa tạm slot sang 'reserved' trong 15p; không trùng lịch của cùng bệnh nhân; hết hạn tự động giải phóng.`
+      },
+      UserStories: {
+        title: "UserStories.md & AcceptanceCriteria.md",
+        prompt: `Chuyển đổi yêu cầu đã chốt thành User Stories (US-01..US-11) cho Patient & Staff, kèm tiêu chí chấp nhận chuẩn Given–When–Then để Dev & QA kiểm thử.`,
+        content: `- 11 User Stories (US-01..US-11) cho Patient (đăng ký chờ, nhận/accept/reject đề xuất) và Staff (quản lý hàng chờ, manual override).
+- Acceptance Criteria chuẩn Given–When–Then cho từng kịch bản.`
+      },
+      PrioritizedBacklog: {
+        title: "PrioritizedBacklog.md & RequirementReview.md",
+        prompt: `Phân loại backlog theo MoSCoW (Must/Should/Could) để chốt phạm vi MVP, sau đó rà soát chéo toàn bộ bộ tài liệu và tạo Human Checkpoint để PO phê duyệt.`,
+        content: `- MoSCoW: Nhóm Must-have cho MVP (Đăng ký chờ, Matching, Offer 15p, Timeout Worker, Staff Override).
+- Human Checkpoint: PO xác nhận đủ rõ, không mâu thuẫn, sẵn sàng sang pha Kiến trúc.`
+      },
+      ImpactAnalysis: {
+        title: "01-ImpactAnalysis.md — Đánh giá tác động",
+        prompt: `Đóng vai Software Architect, phân tích tác động của tính năng Waiting List lên 6 bảng DB hiện có, 16 API cũ, giao diện và bài toán tranh chấp đồng thời (Concurrency).`,
+        content: `- DB: Mở rộng bảng slots thêm trạng thái 'reserved', thêm 3 bảng mới.
+- Concurrency: Bắt buộc dùng Transaction + SELECT FOR UPDATE khi khóa tạm slot.`
+      },
+      ArchitectureAlternatives: {
+        title: "02-ArchitectureAlternatives.md — So sánh phương án",
+        prompt: `Đề xuất và so sánh các phương án kiến trúc xử lý bất đồng bộ & quét timeout 15 phút (Cron ngoài, Message Queue, In-Process Worker) theo tiêu chí không thêm dependency ngoài.`,
+        content: `- So sánh 3 phương án: Cronjob hệ điều hành, Redis/BullMQ, và In-Process Scheduled Worker.
+- Đánh giá chi phí, độ phức tạp và tính tương thích với ràng buộc chỉ dùng express & pg.`
+      },
+      ArchitectureDecision: {
+        title: "03-ArchitectureDecision.md — ADR chốt Phương án B",
+        prompt: `Lập Architecture Decision Record (ADR) chọn phương án tối ưu nhất, nêu rõ lý do, đánh đổi (trade-offs) và xác nhận của Tech Lead.`,
+        content: `- Quyết định: Chọn Phương án B (Modular Service + In-Process Scheduled Worker chạy mỗi 30s).
+- Lý do: Gọn nhẹ, không cần cài thêm Redis/Queue, đáp ứng đúng ràng buộc dự án.`
+      },
+      ArchitectureBlueprint: {
+        title: "04-ArchitectureBlueprint.md — Bản vẽ Kiến trúc",
+        prompt: `Thiết kế Structural View (Route → Service → Repository → PostgreSQL 16) và Interaction View (Critical Flow: Hủy lịch → Matching → Offer 15p → Accept/Timeout).`,
+        content: `- Routes: waitingList.routes.js, proposals.routes.js.
+- Services: waitingListService.js, timeoutWorker.js (30s).
+- Repositories: SQL thuần tham số hóa $1, $2 + SELECT FOR UPDATE / SKIP LOCKED.`
+      },
+      ArchitectureReview: {
+        title: "05-ArchitectureReview.md — Rà soát 8 nguyên tắc",
+        prompt: `Kiểm tra chéo toàn bộ Architecture Blueprint với 8 nguyên tắc bất biến của dự án MedBook trước khi bàn giao sang pha Dev.`,
+        content: `- Tuân thủ 100%: Không ORM, SQL thuần tham số hóa, Transaction + Row-lock, giữ nguyên 16 API cũ.`
+      }
+    };
+
+    function openMdModal(key) {
+      const doc = MD_DOCS[key];
+      if (!doc) return;
+      document.querySelector('#bpModal .modal-header h3').textContent = doc.title;
+      const pres = document.querySelectorAll('#bpModal .modal-pre');
+      pres[0].textContent = doc.prompt;
+      pres[1].textContent = doc.content;
+      document.getElementById('bpModal').classList.add('open');
+    }
+
+    function openBpModal() {
+      openMdModal('BusinessProblem');
+    }
+
+    function closeBpModal() {
+      document.getElementById('bpModal').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBpModal();
+      if (e.key === 'ArrowRight' || e.key === ' ') showSlide(current + 1);
+      if (e.key === 'ArrowLeft') showSlide(current - 1);
+    });
+  </script>
+</body>
+
+</html>

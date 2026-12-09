@@ -1,0 +1,118 @@
+const { pool } = require("./pool");
+
+async function migrate() {
+  await pool.query(`
+    create table if not exists patients (
+      id serial primary key,
+      name varchar(150) not null,
+      phone varchar(30) not null
+    );
+
+    create table if not exists users (
+      id serial primary key,
+      name varchar(150) not null,
+      email varchar(150) unique not null,
+      demo_password varchar(80) not null default 'demo123',
+      role varchar(20) not null check (role in ('patient', 'staff')),
+      patient_id integer references patients(id)
+    );
+
+    alter table users add column if not exists demo_password varchar(80) not null default 'demo123';
+
+    create table if not exists specializations (
+      id serial primary key,
+      name varchar(120) unique not null
+    );
+
+    create table if not exists doctors (
+      id serial primary key,
+      name varchar(150) not null,
+      title varchar(150) not null,
+      room varchar(50) not null,
+      specialization_id integer not null references specializations(id)
+    );
+
+    create table if not exists slots (
+      id serial primary key,
+      doctor_id integer not null references doctors(id),
+      date date not null,
+      start_time time not null,
+      end_time time not null,
+      status varchar(20) not null default 'available' check (status in ('available', 'booked'))
+    );
+
+    create table if not exists appointments (
+      id serial primary key,
+      patient_id integer not null references patients(id),
+      slot_id integer not null references slots(id),
+      status varchar(20) not null default 'booked' check (status in ('booked', 'confirmed', 'cancelled')),
+      type varchar(20) not null default 'in_person' check (type in ('in_person', 'online')),
+      created_at timestamptz not null default now()
+    );
+
+    create unique index if not exists one_active_appointment_per_slot
+      on appointments(slot_id)
+      where status in ('booked', 'confirmed');
+
+    alter table slots drop constraint if exists slots_status_check;
+    alter table slots add constraint slots_status_check
+      check (status in ('available', 'booked', 'reserved'));
+
+    create table if not exists waiting_list (
+      id serial primary key,
+      patient_id integer not null references patients(id),
+      doctor_id integer references doctors(id),
+      specialization_id integer not null references specializations(id),
+      preferred_date date not null,
+      priority varchar(20) not null default 'Normal' check (priority in ('High', 'Medium', 'Normal')),
+      status varchar(20) not null default 'waiting' check (status in ('waiting', 'offered', 'fulfilled', 'cancelled', 'inactive')),
+      timeout_count integer not null default 0,
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists idx_waiting_list_matching
+      on waiting_list (specialization_id, preferred_date, status, priority, created_at)
+      where status = 'waiting';
+
+    create table if not exists slot_offers (
+      id serial primary key,
+      slot_id integer not null references slots(id),
+      waiting_list_id integer not null references waiting_list(id),
+      patient_id integer not null references patients(id),
+      status varchar(20) not null default 'pending' check (status in ('pending', 'accepted', 'rejected', 'expired', 'overridden')),
+      expires_at timestamptz not null,
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists idx_slot_offers_timeout
+      on slot_offers (status, expires_at)
+      where status = 'pending';
+
+    create unique index if not exists one_pending_offer_per_slot
+      on slot_offers (slot_id)
+      where status = 'pending';
+
+    create table if not exists waiting_list_audit_logs (
+      id serial primary key,
+      waiting_list_id integer references waiting_list(id),
+      action varchar(50) not null,
+      performed_by_user_id integer not null references users(id),
+      old_value varchar(100),
+      new_value varchar(100),
+      reason text,
+      created_at timestamptz not null default now()
+    );
+
+  `);
+}
+
+if (require.main === module) {
+  migrate()
+    .then(() => pool.end())
+    .catch((error) => {
+      console.error(error);
+      pool.end().finally(() => process.exit(1));
+    });
+}
+
+module.exports = { migrate };

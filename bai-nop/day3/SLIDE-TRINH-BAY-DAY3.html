@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workshop 3 — MedBook Waiting List</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .deck {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 980px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 48px 56px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.25s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .tag {
+      display: inline-block;
+      background: #0d9488;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+    h1 { font-size: 34px; color: #f8fafc; margin-bottom: 12px; line-height: 1.25; }
+    h2 { font-size: 28px; color: #38bdf8; margin-bottom: 24px; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+    p.subtitle { font-size: 18px; color: #94a3b8; margin-bottom: 24px; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    li { font-size: 18px; line-height: 1.55; color: #e2e8f0; padding-left: 24px; position: relative; }
+    li::before { content: "▸"; color: #2dd4bf; position: absolute; left: 0; font-weight: bold; }
+    code { background: #0f172a; color: #38bdf8; padding: 2px 7px; border-radius: 5px; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+    .card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 18px; }
+    .card h3 { font-size: 17px; color: #2dd4bf; margin-bottom: 8px; }
+    .card p { font-size: 15px; color: #cbd5e1; line-height: 1.5; }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 36px;
+      background: #020617;
+      border-top: 1px solid #1e293b;
+    }
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn:hover { background: #334155; }
+    .counter { font-size: 14px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <span class="tag">WORKSHOP 3 · MEDBOOK</span>
+      <h1>AI-Driven Software Development &amp; Quality Assurance</h1>
+      <p class="subtitle">Tính năng: Dynamic Appointment Rescheduling &amp; Waiting List Management</p>
+      <ul>
+        <li><strong>Vấn đề giải quyết:</strong> Tự động hóa việc lấp đầy slot khám bị hủy đột ngột, thay thế quy trình gọi điện thủ công của nhân viên y tế.</li>
+        <li><strong>Phương pháp:</strong> Spec-Driven Development (SDD) với <code>OpenSpec</code> + Bộ Knowledge từ Buổi 2.</li>
+        <li><strong>Ràng buộc bất biến:</strong> Giữ nguyên 16 API cũ &amp; 14 test nền; chỉ dùng <code>express</code> + <code>pg</code> thuần; Transaction + Row-lock (<code>SELECT ... FOR UPDATE</code>).</li>
+      </ul>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <span class="tag">ACTIVITY 1 · DEVELOPMENT</span>
+      <h2>Quy trình Triển khai &amp; Kiến trúc</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>1. Plan &amp; Context</h3>
+          <p>Phân rã thành 5 nhóm task (<code>T1–T5</code>). Đưa tham số <code>WAITLIST_CUTOFF_MINUTES=30</code>, <code>OFFER_TIMEOUT_MINUTES=15</code>, <code>MAX_TIMEOUT_COUNT=2</code> ra biến môi trường, không hardcode.</p>
+        </div>
+        <div class="card">
+          <h3>2. Database &amp; Repositories</h3>
+          <p>Mở rộng <code>slots.status</code> thêm <code>'reserved'</code>. Tạo 3 bảng: <code>waiting_list</code>, <code>slot_offers</code>, <code>waiting_list_audit_logs</code> với SQL thuần tham số hóa.</p>
+        </div>
+        <div class="card">
+          <h3>3. Service &amp; Timeout Worker</h3>
+          <p>Xếp hạng <code>High &gt; Medium &gt; Normal &gt; FIFO</code>, loại trừ trùng lịch, khóa tạm slot 15p và <code>timeoutWorker</code> quét quá hạn mỗi 30s.</p>
+        </div>
+        <div class="card">
+          <h3>4. 9 APIs &amp; Web UI</h3>
+          <p>Bổ sung 9 endpoints mới + giao diện <code>public/</code> (nút Đăng ký chờ, Banner 15p cho Patient, bảng ưu tiên cho Staff) chạy trên Docker.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <span class="tag">ACTIVITY 1 &amp; 2 · TESTING</span>
+      <h2>Kết quả Kiểm thử &amp; Code Review</h2>
+      <ul>
+        <li><strong>Baseline Regression (<code>tests/api.test.js</code>):</strong> <strong>14 / 14 tests PASS (100%)</strong> — không phá vỡ bất kỳ chức năng cũ nào.</li>
+        <li><strong>New Feature Tests (<code>tests/waitlist.test.js</code>):</strong> <strong>3 / 5 tests PASS</strong> (<code>WL-01</code> chặn khi còn slot, <code>WL-02</code> đăng ký/hủy &amp; chống IDOR, <code>WL-05</code> Staff Manual Override).</li>
+        <li><strong>Ghi nhận của QA (<code>defect-report.md</code>):</strong>
+          <br>• <code>DEF-01</code> (High): 2 test <code>WL-03</code>, <code>WL-04</code> fail ở bước lấy <code>proposals</code> cho ứng viên thứ 2 khi chạy chuỗi HTTP test.
+          <br>• <code>DEF-02</code> (Medium): Thiếu giao diện Web (<code>public/</code>) &rarr; <strong>Đã bổ sung hoàn chỉnh và deploy lên Docker (<code>http://localhost:4300</code>).</strong>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <span class="tag">DELIVERABLES</span>
+      <h2>Bộ Sản phẩm Bàn giao</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>OpenSpec Artifacts</h3>
+          <p><code>openspec/changes/waiting-list/</code>: <code>proposal.md</code>, <code>spec.md</code>, <code>design.md</code>, <code>tasks.md</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Activity 1 — Dev Package (8 files)</h3>
+          <p><code>task-plan.md</code>, <code>dev-context.md</code>, <code>coding-log.md</code>, <code>unit-test-report.md</code>, <code>review-report.md</code>, <code>api-specification.md</code>, <code>dev-handoff.md</code>, <code>quality-gate.md</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Activity 2 — QA Package (4 files)</h3>
+          <p><code>qa-context.md</code>, <code>qa-test-plan.md</code>, <code>defect-report.md</code>, <code>qa-signoff.md</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Live App trên Docker</h3>
+          <p>Chạy thực tế tại <code>http://localhost:4300</code> (Node.js 20 + PostgreSQL 16).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <span class="tag">KEY TAKEAWAYS</span>
+      <h2>Bài học Rút ra (Human–AI Collaboration)</h2>
+      <ul>
+        <li><strong>Context quyết định chất lượng Code:</strong> Nhờ có bộ Knowledge từ Buổi 2 (<code>BusinessRules.md</code>, <code>04-ArchitectureBlueprint.md</code>), AI sinh code đúng kiến trúc phân lớp ngay từ đầu, không tự ý cài thêm thư viện ngoài.</li>
+        <li><strong>AI tăng tốc, Con người giữ Quality Gate:</strong> AI viết code, sinh test và rà soát rất nhanh, nhưng con người phải kiểm chứng bằng kết quả chạy thật (<code>npm test</code>, Docker) và quyết định trung thực trạng thái Quality Gate.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn">&larr; Slide trước</button>
+    <span class="counter" id="counter">1 / 5</span>
+    <button class="btn" id="nextBtn">Slide tiếp &rarr;</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    const counter = document.getElementById("counter");
+    let idx = 0;
+
+    function show(n) {
+      slides[idx].classList.remove("active");
+      idx = (n + slides.length) % slides.length;
+      slides[idx].classList.add("active");
+      counter.textContent = `${idx + 1} / ${slides.length}`;
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => show(idx - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => show(idx + 1));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") show(idx + 1);
+      if (e.key === "ArrowLeft") show(idx - 1);
+    });
+  </script>
+</body>
+</html>
